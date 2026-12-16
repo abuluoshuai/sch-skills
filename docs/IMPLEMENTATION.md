@@ -60,8 +60,8 @@ docs/IMPLEMENTATION.md
 - Plugin fetches `https://raw.githubusercontent.com/abuluoshuai/sch-skills/main/catalog.json`
   (config `catalogUrl` overrides), caches it under `$DSH_HOME/sch-skills/catalog-cache.json`, and
   falls back to the cached/empty catalog with a non-fatal `catalog.error` when offline.
-- The repository is currently empty/no built-in entries: keep `catalog.json` valid with `skills: []`
-  unless real curated links are provided. README documents how to add them.
+- The repository ships one `sch-skills-guide` example (`examples/sch-skills-guide`); further curated
+  links are added to `catalog.json`. README documents the format.
 
 ## Managed state (`$DSH_HOME/sch-skills/`)
 
