@@ -1962,7 +1962,9 @@
     root.addEventListener('keydown', onKeyDown)
 
     render()
-    void loadData()
+    // Fetch a fresh built-in catalog when the page opens; if GitHub is offline
+    // the Host falls back to the cached catalog with a non-fatal warning.
+    void loadData({ refresh: true })
 
     return {
       el: root,

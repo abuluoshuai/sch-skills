@@ -10,6 +10,7 @@
 
 - **技能页面**（左上角「技能」）：卡片展示技能名称、简介、GitHub 链接；分「已安装 / 可安装」。
 - **内置目录**：从本仓库 `main` 分支的 `catalog.json` 拉取（raw GitHub，带本地缓存与离线回退）。当前自带：`sch-skills-guide`、`ela-widget-tools`、`liquidglass`、`ppt-master`。
+- 每次打开「技能」页面会尝试重新拉取目录（失败时使用缓存并提示），也可点「刷新」强制更新。
 - **添加 GitHub 链接**：粘贴 GitHub 仓库 / `tree/<ref>/<path>` / `blob/.../SKILL.md` 链接，解析 SKILL.md 元数据后加入「我的」目录，再一键安装；带资源文件的 skill 会整目录安装。
 - **大型技能**：内置目录条目可声明 `large: true`（如 `ppt-master`，约 39 MB / 1.3 万文件）；安装/更新自动使用扩展上限。普通链接与自定义条目仍使用严格默认限制。
 - **直接添加 skill.md**：粘贴或选择本地 `SKILL.md` 文件，校验 frontmatter 后安装。
