@@ -488,7 +488,13 @@
     }
   }
 
-  /** Installed entries and the catalog entries that are not installed yet. */
+  /**
+   * Installed entries and the catalog entries that are not installed yet.
+   * Custom links stay visible even when a same-name skill is already installed
+   * (for example a local skill that shadows the link): the card gets an
+   * "已安装" badge and its 覆盖安装 button goes through the normal 409 confirm
+   * flow, so the user can also remove the link instead of losing it in the UI.
+   */
   function deriveView(overview) {
     if (overview === null || typeof overview !== 'object') {
       return { installed: [], available: [], installedCount: 0, availableCount: 0 }
@@ -498,7 +504,7 @@
     const seen = new Set()
     const available = []
     const catalog = overview.catalog !== null && typeof overview.catalog === 'object' ? overview.catalog : {}
-    for (const entry of [...asArray(catalog.builtin), ...asArray(catalog.custom)]) {
+    for (const entry of asArray(catalog.builtin)) {
       if (entry === null || typeof entry !== 'object') continue
       if (entry.installed === true || installedNames.has(entry.id)) continue
       const key = entry.key ?? `${entry.origin ?? 'catalog'}:${entry.id}`
@@ -506,7 +512,15 @@
       seen.add(key)
       available.push(entry)
     }
-    return { installed, available, installedCount: installed.length, availableCount: available.length }
+    for (const entry of asArray(catalog.custom)) {
+      if (entry === null || typeof entry !== 'object') continue
+      const key = entry.key ?? `${entry.origin ?? 'catalog'}:${entry.id}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      const alreadyInstalled = entry.installed === true || installedNames.has(entry.id) || installedNames.has(entry.name)
+      available.push(alreadyInstalled ? { ...entry, installed: true } : entry)
+    }
+    return { installed, available, installedCount: installed.length, availableCount: available.filter(entry => entry.installed !== true).length }
   }
 
   /**
@@ -1136,6 +1150,7 @@
       const locked = isLocked()
       const busyInstall = state.busy === `install:${entry.key}`
       const hasGithub = entry.github !== ''
+      const alreadyInstalled = entry.installed === true
       const tags = entry.tags.slice(0, 4).map(tag => `<span class="ss-tag">${escapeHtml(tag)}</span>`).join('')
       return `<article class="ss-card ss-card-available" data-ss-catalog="${escapeHtml(entry.key)}">
         <div class="ss-card-top">
@@ -1143,7 +1158,7 @@
           <div class="ss-card-heading">
             <div class="ss-card-title-row">
               <h3 class="ss-card-name">${escapeHtml(entry.name)}</h3>
-              <span class="ss-badges">${originBadge(entry.origin)}</span>
+              <span class="ss-badges">${originBadge(entry.origin)}${alreadyInstalled ? '<span class="ss-badge ss-badge-local">已安装</span>' : ''}</span>
             </div>
             ${entry.id !== entry.name ? `<span class="ss-card-id">${escapeHtml(entry.id)}</span>` : ''}
             <p class="ss-desc">${entry.description !== '' ? escapeHtml(entry.description) : '<span class="ss-dim">暂无简介</span>'}</p>
@@ -1155,7 +1170,7 @@
           ${tags !== '' ? `<span class="ss-tags">${tags}</span>` : ''}
         </div>
         <div class="ss-card-actions">
-          <button type="button" class="ss-btn ss-btn-sm ss-btn-primary" data-ss-action="install" data-ss-name="${escapeHtml(entry.key)}" ${locked || !hasGithub ? 'disabled' : ''} ${!hasGithub ? 'title="缺少 GitHub 链接，无法安装"' : ''}>${ICON.box}${busyInstall ? '安装中…' : '安装'}</button>
+          <button type="button" class="ss-btn ss-btn-sm ss-btn-primary" data-ss-action="install" data-ss-name="${escapeHtml(entry.key)}" ${locked || !hasGithub ? 'disabled' : ''} ${!hasGithub ? 'title="缺少 GitHub 链接，无法安装"' : ''}>${ICON.box}${busyInstall ? '安装中…' : alreadyInstalled ? '覆盖安装' : '安装'}</button>
           <span class="ss-action-grow"></span>
           ${entry.origin === 'custom' ? `<button type="button" class="ss-btn ss-btn-sm ss-btn-ghost-danger" data-ss-action="remove-catalog" data-ss-name="${escapeHtml(entry.key)}" ${locked ? 'disabled' : ''}>${ICON.trash}移出目录</button>` : ''}
         </div>

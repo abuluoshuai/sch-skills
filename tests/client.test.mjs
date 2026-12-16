@@ -214,7 +214,7 @@ test('normalizeOverview keeps contract fields and derives safe defaults', () => 
   assert.ok(Number.isFinite(iso.installed[0].updatedAt))
 })
 
-test('deriveView lists only uninstalled catalog entries and counts both sections', () => {
+test('deriveView lists uninstalled catalog entries and keeps custom links visible when a same-name skill is installed', () => {
   const { preview } = loadClient()
   const overview = preview.normalizeOverview({
     installed: [{ name: 'code-review', source: 'github', managed: true }, { name: 'local-helper', source: 'local', managed: false }],
@@ -233,7 +233,9 @@ test('deriveView lists only uninstalled catalog entries and counts both sections
   const view = preview.deriveView(overview)
   assert.equal(view.installedCount, 2)
   assert.equal(view.availableCount, 3)
-  assert.deepEqual(Array.from(view.available.map(entry => entry.key)), ['builtin:commit-polish', 'builtin:dsh-doc', 'custom:weekly-report'])
+  assert.deepEqual(Array.from(view.available.map(entry => entry.key)), ['builtin:commit-polish', 'builtin:dsh-doc', 'custom:weekly-report', 'custom:local-helper'])
+  const shadowed = view.available.find(entry => entry.key === 'custom:local-helper')
+  assert.equal(shadowed.installed, true)
   const emptyView = preview.deriveView(null)
   assert.deepEqual(
     { installed: Array.from(emptyView.installed), available: Array.from(emptyView.available), installedCount: emptyView.installedCount, availableCount: emptyView.availableCount },
