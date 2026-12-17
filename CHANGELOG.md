@@ -3,7 +3,7 @@
 ## 0.2.1
 
 - 修复 `fetchBytes` 的 `setTimeout(...).unref()`：在 Node 22 下，注入的 mock `Response` / 流式 body 测试会因事件循环提前结束而被取消（CI 在 Node 22 上 47 项只完成 45 项、2 项 cancelled）。超时定时器现在保持事件循环，直到请求结束/超时后在 `finally` 清理；真实网络请求行为不变。
-- CI（Node 22）回归：dsh-tips 24、sch-skills 47、安装进度助手 6 项全部通过；修复不改变 skill 安装逻辑。
+  - 注：GitHub Actions 之前失败的直接原因是 workflow 没装依赖（裸 checkout 找不到 `tar`/`yaml`）；DSH-Scher 的 workflow 已补 `pnpm install`。修复不改变 skill 安装逻辑；Node 22 下 dsh-tips 24、sch-skills 47、安装进度助手 6 项全部通过。
 
 ## 0.2.0
 
